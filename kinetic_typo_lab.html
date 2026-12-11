@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TIM LENSSEN — Kinetic Typo Lab</title>
+  <meta name="description" content="Kinetic typography lab voor het merk TIM LENSSEN: cursor-proximity en modulaire TL-monogram snap, GSAP.">
+  <meta name="theme-color" content="#09090b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500&amp;display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #09090b;
+      --fg: #f4f4f5;
+      --step: 16px;
+      --size: 128px; /* 8 × 16 */
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      overflow: hidden;
+    }
+
+    main {
+      height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: calc(var(--step) * 2);
+    }
+
+    .mark {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: calc(var(--step) * 3); /* woordspatie: 48px */
+      font-family: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+      font-weight: 500;
+      font-size: clamp(48px, 9vw, var(--size));
+      line-height: 1;
+      letter-spacing: 0;
+      text-transform: uppercase;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .mark:focus-visible {
+      outline: 2px solid var(--fg);
+      outline-offset: calc(var(--step) * 2);
+    }
+
+    .word {
+      display: flex;
+      align-items: baseline;
+    }
+
+    .char {
+      display: inline-block;
+      will-change: transform;
+      overflow: visible;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 class="mark" id="mark" role="button" tabindex="0"
+        aria-label="TIM LENSSEN" aria-pressed="false">
+      <span class="word" id="word-1" aria-hidden="true">TIM</span>
+      <span class="word" id="word-2" aria-hidden="true">LENSSEN</span>
+    </h1>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script>
+    const CONFIG = {
+      gridStep: 16,          // Base step size in px
+      lerpFactor: 0.08,      // Smooth inertia decay
+      duration: 0.6,         // Transition duration
+      ease: "expo.out",      // Easing curve
+      mouseRange: 250        // Interaction radius in px
+    };
+
+    (() => {
+      'use strict';
+
+      const mark = document.getElementById('mark');
+      const words = [...mark.querySelectorAll('.word')];
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const MAX_SHIFT = CONFIG.gridStep * 4; // maximale verplaatsing: 64px
+
+      // 1. Elke letter in een eigen <span class="char">
+      words.forEach((word) => {
+        const text = word.textContent;
+        word.textContent = '';
+        [...text].forEach((letter) => {
+          const span = document.createElement('span');
+          span.className = 'char';
+          span.textContent = letter;
+          word.appendChild(span);
+        });
+      });
+
+      const chars = [...mark.querySelectorAll('.char')];
+      const [wordA, wordB] = words;
+      const wordGap = () => parseFloat(getComputedStyle(mark).columnGap) || CONFIG.gridStep * 3;
+      let naturalGap = wordGap();
+
+      // Indices die in de monogram-state blijven: eerste letter van elk woord (T en L)
+      const keepers = new Set([chars[0], wordB.firstElementChild]);
+      const collapsing = chars.filter((c) => !keepers.has(c));
+
+      let snapped = false;
+      const mouse = { x: -9999, y: -9999, active: false };
+      const state = chars.map((el) => ({ el, x: 0, y: 0 }));
+
+      // 2. Natuurlijke breedtes meten en op het raster afronden (alleen na font-load)
+      const measure = () => {
+        gsap.set(chars, { clearProps: 'width,opacity' });
+        chars.forEach((c) => {
+          const w = c.getBoundingClientRect().width;
+          c.dataset.w = String(Math.round(w / CONFIG.gridStep) * CONFIG.gridStep || CONFIG.gridStep);
+        });
+        naturalGap = wordGap();
+        if (snapped) applySnapInstant();
+        else chars.forEach((c) => { c.style.width = c.dataset.w + 'px'; });
+      };
+
+      const applySnapInstant = () => {
+        collapsing.forEach((c) => gsap.set(c, { width: 0, opacity: 0 }));
+        gsap.set(mark, { columnGap: 0 });
+      };
+
+      // 3. Movement B — Modular Monogram Snap
+      const setSnap = (value) => {
+        snapped = value;
+        mark.setAttribute('aria-pressed', String(snapped));
+        const dur = reduceMotion ? 0 : CONFIG.duration;
+
+        collapsing.forEach((c) => {
+          gsap.to(c, {
+            width: snapped ? 0 : Number(c.dataset.w),
+            opacity: snapped ? 0 : 1,
+            duration: dur,
+            ease: CONFIG.ease,
+            overwrite: 'auto'
+          });
+        });
+        gsap.to(mark, {
+          columnGap: snapped ? 0 : naturalGap,
+          duration: dur,
+          ease: CONFIG.ease,
+          overwrite: 'auto'
+        });
+      };
+
+      // 4. Movement A — Cursor proximity met continue lerp
+      const tick = () => {
+        state.forEach((s) => {
+          let tx = 0;
+          let ty = 0;
+
+          if (mouse.active && !reduceMotion) {
+            const r = s.el.getBoundingClientRect();
+            // Layout-middelpunt zonder de huidige transform
+            const cx = r.left + r.width / 2 - s.x;
+            const cy = r.top + r.height / 2 - s.y;
+            const dx = cx - mouse.x;
+            const dy = cy - mouse.y;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < CONFIG.mouseRange && r.width > 1) {
+              const strength = Math.pow(1 - dist / CONFIG.mouseRange, 2); // dichterbij = sterker
+              const nx = dist ? dx / dist : 0;
+              const ny = dist ? dy / dist : 0;
+              // Doelwaarden vastklikken op het modulaire raster
+              tx = Math.round((nx * strength * MAX_SHIFT) / CONFIG.gridStep) * CONFIG.gridStep;
+              ty = Math.round((ny * strength * MAX_SHIFT) / CONFIG.gridStep) * CONFIG.gridStep;
+            }
+          }
+
+          s.x += (tx - s.x) * CONFIG.lerpFactor;
+          s.y += (ty - s.y) * CONFIG.lerpFactor;
+          gsap.set(s.el, { x: s.x, y: s.y });
+        });
+      };
+
+      window.addEventListener('pointermove', (e) => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.active = true;
+      });
+      document.addEventListener('pointerleave', () => { mouse.active = false; });
+      window.addEventListener('blur', () => { mouse.active = false; });
+
+      // Toggle: klik of spatiebalk (Enter ook)
+      mark.addEventListener('click', () => setSnap(!snapped));
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.key === 'Enter') {
+          e.preventDefault();
+          setSnap(!snapped);
+        }
+      });
+
+      window.addEventListener('resize', measure);
+
+      const start = () => {
+        measure();
+        gsap.ticker.add(tick);
+      };
+      (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
+    })();
+  </script>
+</body>
+</html>

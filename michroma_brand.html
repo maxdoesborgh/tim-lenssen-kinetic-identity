@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tim Lenssen — Richting B: Monumentale Geometrie (Michroma)</title>
+  <meta name="description" content="Merkblad Richting B voor Tim Lenssen: Michroma woordmerk (64px), onderkast (32px) en de TL-fusie met squircle-circuit.">
+  <meta name="theme-color" content="#09090b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 128 128%27%3E%3Crect width=%27128%27 height=%27128%27 rx=%2728%27 fill=%27%2309090b%27/%3E%3Cg fill=%27none%27 stroke=%27%23f4f4f5%27 stroke-width=%2716%27%3E%3Cpath d=%27M16 24H64A16 16 0 0 1 80 40V88A16 16 0 0 0 96 104H112%27/%3E%3Cpath d=%27M48 24V112%27/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Michroma&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#09090b; --surface:#111114; --fg:#f4f4f5; --muted:#a1a1aa; --line:#27272a; --u:16px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    html { background:var(--bg); color:var(--fg); font-family:'Michroma',sans-serif; -webkit-font-smoothing:antialiased; }
+    body { padding:calc(var(--u)*4); display:grid; gap:calc(var(--u)*2); max-width:1472px; margin-inline:auto; }
+    @media (max-width:720px){ body{ padding:var(--u); } }
+    .mono { font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:.06em; line-height:16px; text-transform:uppercase; color:var(--muted); }
+    header { border-bottom:1px solid var(--line); padding-bottom:calc(var(--u)*2); display:grid; gap:var(--u); }
+    header h1 { font-size:clamp(20px,2.6vw,32px); font-weight:400; letter-spacing:-.02em; line-height:1.3; }
+    header p:last-child { font-family:system-ui,sans-serif; color:var(--muted); max-width:70ch; line-height:1.55; font-size:15px; }
+    .panel { background:var(--surface); border:1px solid var(--line); padding:calc(var(--u)*2); display:grid; gap:var(--u); }
+    .wordmark { font-size:64px; font-weight:400; letter-spacing:-.02em; line-height:1; white-space:nowrap; overflow:hidden; text-overflow:clip; }
+    .lower { font-size:32px; letter-spacing:-.02em; line-height:1; }
+    @media (max-width:900px){ .wordmark{ font-size:9vw; } .lower{ font-size:4.5vw; } }
+    .grid2 { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:calc(var(--u)*2); }
+    .node { aspect-ratio:1; max-width:320px; width:100%; border:1px solid var(--line); background-color:var(--bg);
+      background-image:linear-gradient(to right,rgba(244,244,245,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(244,244,245,.07) 1px,transparent 1px);
+      background-size:12.5% 12.5%; display:grid; place-items:center; cursor:pointer; }
+    .node svg { width:100%; height:100%; overflow:visible; }
+    .node--light { background-color:var(--fg); background-image:none; color:var(--bg); }
+    .sizes { display:flex; align-items:flex-end; gap:calc(var(--u)*2); flex-wrap:wrap; }
+    .sizes svg { display:block; }
+    .lockup { display:flex; align-items:center; gap:24px; flex-wrap:wrap; }
+    .lockup svg { width:64px; height:64px; }
+    .lockup span { font-size:32px; letter-spacing:-.02em; }
+    .guide { stroke:rgba(213,255,112,.75); stroke-width:1; fill:none; vector-effect:non-scaling-stroke; opacity:0; }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="mono">Tim Lenssen / Merkrichting B</p>
+    <h1>De Monumentale Geometrie — Michroma</h1>
+    <p>Brede schermverhoudingen, industriële precisie en afgeronde squircle-hoeken, zonder de sci-fi clichés van Audiowide. De T en L staan tegen elkaar: de dwarsbalk van de T stroomt via één doorlopende bocht in de stam en voet van de L — een circuit.</p>
+  </header>
+
+  <main style="display:grid; gap:32px">
+    <section class="panel" aria-labelledby="wm">
+      <p class="mono" id="wm">01 / Groot woordmerk — Michroma Regular 64 px — tracking −0.02 em</p>
+      <p class="wordmark">TIM LENSSEN</p>
+    </section>
+
+    <section class="panel" aria-labelledby="lw">
+      <p class="mono" id="lw">02 / Onderkast variant — 32 px — tracking −0.02 em</p>
+      <p class="lower">tim lenssen</p>
+    </section>
+
+    <section class="panel" aria-labelledby="mg">
+      <p class="mono" id="mg">03 / Monogram — TL-fusie, 8 × 8 raster (128 × 128, stroke = 1 module van 16)</p>
+      <div class="grid2">
+        <div>
+          <div class="node" id="construct" role="button" tabindex="0" aria-pressed="false" aria-label="Toon constructielijnen van het TL monogram">
+            <svg viewBox="0 0 128 128" role="img" aria-label="TL monogram">
+              <path id="circuit" d="M16 24H64A16 16 0 0 1 80 40V88A16 16 0 0 0 96 104H112" fill="none" stroke="currentColor" stroke-width="16" stroke-linejoin="round"/>
+              <path id="stem" d="M48 24V112" fill="none" stroke="currentColor" stroke-width="16"/>
+              <g class="guide" id="guides">
+                <path d="M16 24H64A16 16 0 0 1 80 40V88A16 16 0 0 0 96 104H112"/>
+                <path d="M48 24V112"/>
+                <circle cx="64" cy="40" r="16"/>
+                <circle cx="96" cy="88" r="16"/>
+              </g>
+            </svg>
+          </div>
+          <p class="mono" style="margin-top:12px">Klik: constructie + circuit-animatie</p>
+        </div>
+        <div class="node node--light">
+          <svg viewBox="0 0 128 128" role="img" aria-label="TL monogram op licht">
+            <path d="M16 24H64A16 16 0 0 1 80 40V88A16 16 0 0 0 96 104H112" fill="none" stroke="currentColor" stroke-width="16" stroke-linejoin="round"/>
+            <path d="M48 24V112" fill="none" stroke="currentColor" stroke-width="16"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="sz">
+      <p class="mono" id="sz">04 / Schaaltest — 128 / 64 / 32 / 16 px (favicon)</p>
+      <div class="sizes" aria-hidden="true">
+        <svg width="128" height="128" viewBox="0 0 128 128"><use href="#mark"/></svg>
+        <svg width="64" height="64" viewBox="0 0 128 128"><use href="#mark"/></svg>
+        <svg width="32" height="32" viewBox="0 0 128 128"><use href="#mark"/></svg>
+        <svg width="16" height="16" viewBox="0 0 128 128"><use href="#mark"/></svg>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="lk">
+      <p class="mono" id="lk">05 / Lockup — monogram + woordmerk</p>
+      <div class="lockup">
+        <svg viewBox="0 0 128 128" aria-hidden="true"><use href="#mark"/></svg>
+        <span>TIM LENSSEN</span>
+      </div>
+    </section>
+  </main>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="mark" viewBox="0 0 128 128">
+      <path d="M16 24H64A16 16 0 0 1 80 40V88A16 16 0 0 0 96 104H112" fill="none" stroke="#f4f4f5" stroke-width="16" stroke-linejoin="round"/>
+      <path d="M48 24V112" fill="none" stroke="#f4f4f5" stroke-width="16"/>
+    </symbol>
+  </svg>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script>
+    (() => {
+      const node = document.getElementById('construct');
+      const circuit = document.getElementById('circuit');
+      const stem = document.getElementById('stem');
+      const guides = document.getElementById('guides');
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const len = circuit.getTotalLength();
+      let on = false;
+
+      const play = () => {
+        on = !on;
+        node.setAttribute('aria-pressed', String(on));
+        gsap.to(guides, { opacity: on ? 1 : 0, duration: 0.3 });
+        if (on && !reduce) {
+          gsap.timeline()
+            .fromTo(circuit, { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 1.1, ease: 'power3.inOut' })
+            .fromTo(stem, { strokeDasharray: 88, strokeDashoffset: 88 }, { strokeDashoffset: 0, duration: 0.5, ease: 'power3.out' }, '-=0.5');
+        }
+      };
+      node.addEventListener('click', play);
+      node.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(); } });
+    })();
+  </script>
+</body>
+</html>

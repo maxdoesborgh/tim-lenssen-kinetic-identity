@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TIM LENSSEN — Digital Designer</title>
+  <meta name="description" content="Tim Lenssen, Digital Designer. Visual design, branding, UI/UX en interaction design: minimalistisch en experimenteel. Typografische collage-site.">
+  <meta name="theme-color" content="#09090b">
+  <link rel="canonical" href="https://timlenssen.nl/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="nl_NL">
+  <meta property="og:title" content="TIM LENSSEN — Digital Designer">
+  <meta property="og:description" content="Minimalistisch én experimenteel. Zorgvuldig, nieuwsgierig, visueel.">
+  <script type="application/ld+json">
+  { "@context": "https://schema.org", "@type": "Person", "name": "Tim Lenssen", "jobTitle": "Digital Designer", "url": "https://timlenssen.nl/" }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@200;400;900&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #09090b;
+      --fg: #f4f4f5;
+      --mute: rgba(244, 244, 245, 0.56);
+      --line: rgba(244, 244, 245, 0.18);
+      --u: 16px;
+      --display: 'Jost', 'Helvetica Neue', Arial, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { background: var(--bg); color: var(--fg); font-family: var(--display); -webkit-font-smoothing: antialiased; }
+    body { overflow-x: hidden; }
+
+    a { color: inherit; text-decoration: none; }
+    :focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+
+    .mono {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      line-height: 16px;
+      text-transform: uppercase;
+    }
+
+    .skip { position: absolute; left: var(--u); top: -64px; background: var(--fg); color: var(--bg); padding: 8px 16px; z-index: 100; }
+    .skip:focus { top: var(--u); }
+
+    /* ---------- Vaste rand ---------- */
+    .bar {
+      position: fixed; inset: 0 0 auto 0; z-index: 50;
+      display: flex; justify-content: space-between; gap: var(--u);
+      padding: var(--u) calc(var(--u) * 2);
+      mix-blend-mode: difference;
+      color: #fff;
+      pointer-events: none;
+    }
+    .bar a { pointer-events: auto; }
+
+    section { position: relative; }
+
+    /* ---------- 01 Hero ---------- */
+    .hero {
+      min-height: 100svh;
+      display: grid;
+      align-content: center;
+      overflow: hidden;
+      padding: calc(var(--u) * 6) 0 calc(var(--u) * 4);
+    }
+
+    .hero h1 {
+      font-weight: 900;
+      font-size: clamp(120px, 27vw, 480px);
+      line-height: 0.78;
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      margin-left: -0.04em;
+    }
+
+    .hero .row { display: block; will-change: transform; }
+    .hero .row--2 { text-indent: 8vw; }
+    .char { display: inline-block; will-change: transform; }
+
+    .hero__meta {
+      display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--u);
+      padding: calc(var(--u) * 3) calc(var(--u) * 2) 0;
+      color: var(--mute);
+    }
+    .hero__meta p:nth-child(1) { grid-column: 1 / 4; }
+    .hero__meta p:nth-child(2) { grid-column: 5 / 8; }
+    .hero__meta p:nth-child(3) { grid-column: 10 / 13; text-align: right; }
+
+    /* ---------- 02 Drie woorden ---------- */
+    .words { padding: calc(var(--u) * 8) 0; border-top: 1px solid var(--line); overflow: hidden; }
+    .words__line {
+      display: block; white-space: nowrap; text-transform: uppercase; line-height: 0.9;
+      font-size: clamp(64px, 15vw, 240px); letter-spacing: -0.03em; will-change: transform;
+    }
+    .words__line--solid { font-weight: 900; }
+    .words__line--thin { font-weight: 200; color: transparent; -webkit-text-stroke: 1px var(--fg); }
+
+    /* ---------- 03 Collage ---------- */
+    .collage {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      grid-auto-rows: var(--u);
+      gap: 0 var(--u);
+      padding: calc(var(--u) * 8) calc(var(--u) * 2);
+      border-top: 1px solid var(--line);
+      position: relative;
+    }
+
+    .tile { position: relative; will-change: transform; }
+
+    .tile--quote   { grid-column: 1 / 6;  grid-row: 1 / 27;  border: 1px solid var(--fg); padding: calc(var(--u) * 2); display: flex; flex-direction: column; justify-content: space-between; }
+    .tile--giant   { grid-column: 5 / 13; grid-row: 8 / 42;  z-index: 0; pointer-events: none; }
+    .tile--invert  { grid-column: 8 / 13; grid-row: 4 / 24;  background: var(--fg); color: var(--bg); padding: calc(var(--u) * 2); display: flex; flex-direction: column; justify-content: space-between; z-index: 2; }
+    .tile--small   { grid-column: 2 / 5;  grid-row: 30 / 44; z-index: 2; }
+    .tile--vertical{ grid-column: 12 / 13; grid-row: 26 / 60; writing-mode: vertical-rl; z-index: 2; }
+    .tile--mid     { grid-column: 6 / 11; grid-row: 36 / 56; border-top: 1px solid var(--fg); padding-top: var(--u); z-index: 2; }
+    .tile--stat    { grid-column: 1 / 4;  grid-row: 48 / 64; z-index: 2; }
+
+    .quote__text { font-weight: 400; font-size: clamp(24px, 3.4vw, 48px); line-height: 1.1; letter-spacing: -0.01em; }
+    .invert__big { font-weight: 900; font-size: clamp(48px, 8vw, 128px); line-height: 0.85; letter-spacing: -0.04em; text-transform: uppercase; }
+    .giant__text { font-weight: 900; font-size: clamp(160px, 34vw, 560px); line-height: 0.8; letter-spacing: -0.06em; color: transparent; -webkit-text-stroke: 1px var(--line); text-transform: uppercase; }
+    .small__text { font-weight: 400; font-size: 15px; line-height: 24px; color: var(--mute); }
+    .vertical__text { font-weight: 900; font-size: clamp(32px, 5vw, 80px); line-height: 1; text-transform: uppercase; letter-spacing: -0.02em; }
+    .mid__text { font-weight: 200; font-size: clamp(32px, 4.4vw, 72px); line-height: 1; letter-spacing: -0.02em; }
+    .stat__num { font-weight: 900; font-size: clamp(64px, 9vw, 144px); line-height: 0.85; letter-spacing: -0.04em; }
+
+    @media (max-width: 800px) {
+      .collage { display: flex; flex-direction: column; gap: calc(var(--u) * 2); }
+      .tile--giant { display: none; }
+      .tile--vertical { writing-mode: horizontal-tb; }
+      .tile { transform: none !important; }
+    }
+
+    /* ---------- 04 Marquee ---------- */
+    .marquee { border-block: 1px solid var(--line); overflow: hidden; padding: calc(var(--u) * 2) 0; background: var(--fg); color: var(--bg); }
+    .marquee__track { display: flex; width: max-content; will-change: transform; }
+    .marquee__item { font-weight: 900; font-size: clamp(48px, 9vw, 144px); line-height: 1; text-transform: uppercase; letter-spacing: -0.03em; padding-right: var(--u); white-space: nowrap; }
+
+    /* ---------- 05 Referenties ---------- */
+    .refs { padding: calc(var(--u) * 8) calc(var(--u) * 2); }
+    .refs__head { display: flex; justify-content: space-between; margin-bottom: calc(var(--u) * 3); color: var(--mute); }
+    .refs ul { list-style: none; }
+    .refs li { border-top: 1px solid var(--line); }
+    .refs li:last-child { border-bottom: 1px solid var(--line); }
+    .ref {
+      display: grid; grid-template-columns: 64px 1fr auto; align-items: baseline; gap: var(--u);
+      padding: var(--u) 0; transition: background-color 200ms ease-out, color 200ms ease-out, padding 200ms ease-out;
+    }
+    .ref__name { font-weight: 900; font-size: clamp(32px, 6vw, 96px); line-height: 1; text-transform: uppercase; letter-spacing: -0.03em; }
+    .ref__note { color: var(--mute); text-align: right; max-width: 40ch; }
+    .ref:hover, .ref:focus-visible { background: var(--fg); color: var(--bg); padding-inline: var(--u); }
+    .ref:hover .ref__note, .ref:focus-visible .ref__note { color: var(--bg); }
+
+    /* ---------- Footer ---------- */
+    footer { padding: calc(var(--u) * 4) calc(var(--u) * 2) calc(var(--u) * 2); border-top: 1px solid var(--line); overflow: hidden; }
+    .foot__tl { font-weight: 900; font-size: clamp(160px, 40vw, 640px); line-height: 0.74; letter-spacing: -0.08em; text-transform: uppercase; }
+    .foot__row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--u); color: var(--mute); margin-top: calc(var(--u) * 2); }
+
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+  </style>
+</head>
+<body>
+  <a class="skip mono" href="#main">Direct naar inhoud</a>
+
+  <header class="bar mono">
+    <a href="#top">TIM LENSSEN</a>
+    <span>DIGITAL DESIGNER</span>
+    <span id="index">01 / 05</span>
+  </header>
+
+  <main id="main">
+    <!-- 01 -->
+    <section class="hero" id="top" data-index="01">
+      <h1 aria-label="TIM LENSSEN">
+        <span class="row row--1" aria-hidden="true" data-split>TIM</span>
+        <span class="row row--2" aria-hidden="true" data-split>LENSSEN</span>
+      </h1>
+      <div class="hero__meta mono">
+        <p>Visual design / Branding / UI·UX / Interaction</p>
+        <p>Minimalistisch én experimenteel</p>
+        <p>Scroll &darr;</p>
+      </div>
+    </section>
+
+    <!-- 02 -->
+    <section class="words" data-index="02" aria-label="Drie woorden">
+      <span class="words__line words__line--solid" data-drift="-6">Zorgvuldig</span>
+      <span class="words__line words__line--thin" data-drift="8">Nieuwsgierig</span>
+      <span class="words__line words__line--solid" data-drift="-10">Visueel</span>
+    </section>
+
+    <!-- 03 -->
+    <section class="collage" data-index="03" aria-label="Visie">
+      <div class="tile tile--giant" data-speed="-0.25" aria-hidden="true"><span class="giant__text">TL</span></div>
+
+      <article class="tile tile--quote" data-speed="0.05">
+        <p class="mono">01 / Visie</p>
+        <p class="quote__text">Werk dat helder en sterk oogt, maar niet standaard of voorspelbaar voelt.</p>
+        <p class="mono" style="color:var(--mute)">Eenvoud met karakter</p>
+      </article>
+
+      <article class="tile tile--invert" data-speed="-0.15">
+        <p class="mono">02 / Contrast</p>
+        <p class="invert__big">Heel groot<br>tegenover<br>heel klein</p>
+      </article>
+
+      <p class="tile tile--small small__text" data-speed="0.2">
+        Zwart-wit, simpele typografie, veel ruimte, grids en symmetrie. Daar tegenover iets onverwachts: beweging, interactie of een klein eigenzinnig detail.
+      </p>
+
+      <p class="tile tile--vertical vertical__text" data-speed="-0.3" aria-hidden="true">Step Back</p>
+
+      <article class="tile tile--mid" data-speed="0.12">
+        <p class="mono" style="color:var(--mute); margin-bottom: 16px">03 / Richting</p>
+        <p class="mid__text">Eenvoudig op het eerste gezicht. Bij beter kijken: iets bijzonders.</p>
+      </article>
+
+      <article class="tile tile--stat" data-speed="-0.1">
+        <p class="stat__num">1:1</p>
+        <p class="mono" style="color:var(--mute); margin-top:16px">Systeem boven drukte</p>
+      </article>
+    </section>
+
+    <!-- 04 -->
+    <section class="marquee" data-index="04" aria-label="Interesses">
+      <div class="marquee__track" id="marquee" aria-hidden="true"></div>
+    </section>
+
+    <!-- 05 -->
+    <section class="refs" data-index="05" aria-labelledby="refs-title">
+      <div class="refs__head mono">
+        <h2 id="refs-title" class="mono" style="font-weight:400">05 / Inspiratie</h2>
+        <span>Studio&rsquo;s &amp; makers</span>
+      </div>
+      <ul>
+        <li><a class="ref" href="#"><span class="mono">01</span><span class="ref__name">Studio Dumbar</span><span class="ref__note mono">Design + animatie, sterke typografie</span></a></li>
+        <li><a class="ref" href="#"><span class="mono">02</span><span class="ref__name">Candy Chiu</span><span class="ref__note mono">Zwart-wit, animatie centraal</span></a></li>
+        <li><a class="ref" href="#"><span class="mono">03</span><span class="ref__name">Sputniko!</span><span class="ref__note mono">Typografie, banners, kleur in beeld</span></a></li>
+        <li><a class="ref" href="#"><span class="mono">04</span><span class="ref__name">Kurppa Hosk</span><span class="ref__note mono">Bannerachtig en typografisch</span></a></li>
+        <li><a class="ref" href="#"><span class="mono">05</span><span class="ref__name">DIA Studio</span><span class="ref__note mono">Grids, symmetrie, zwart-wit</span></a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <p class="foot__tl" aria-hidden="true" id="footTL">TL</p>
+    <div class="foot__row mono">
+      <span>Tim Lenssen &copy; 2026</span>
+      <span>Digital Designer</span>
+      <span>#09090B &times; #F4F4F5</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script>
+    const CONFIG = {
+      mouseShift: 24,        // hero-parallax in px (16px-raster: 24 = 1.5 stap)
+      revealDuration: 1.1,
+      ease: 'expo.out',
+      marqueeSpeed: 60       // px per seconde
+    };
+
+    (() => {
+      'use strict';
+      gsap.registerPlugin(ScrollTrigger);
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Letters splitsen
+      document.querySelectorAll('[data-split]').forEach((el) => {
+        const t = el.textContent; el.textContent = '';
+        [...t].forEach((l) => { const s = document.createElement('span'); s.className = 'char'; s.textContent = l; el.appendChild(s); });
+      });
+
+      // Marquee vullen
+      const track = document.getElementById('marquee');
+      const items = ['Digital Design', 'Branding', 'UI/UX', 'Motion', 'Creative Coding', 'Realtime Visuals', 'Interactie'];
+      const html = items.map((i) => `<span class="marquee__item">${i} &mdash;</span>`).join('');
+      track.innerHTML = html + html;
+
+      if (!reduce) {
+        // Intro
+        gsap.from('.hero .char', { yPercent: 110, duration: CONFIG.revealDuration, ease: CONFIG.ease, stagger: 0.04 });
+        gsap.from('.hero__meta p', { opacity: 0, y: 16, duration: 0.8, delay: 0.6, stagger: 0.1, ease: 'power2.out' });
+
+        // Hero parallax op muis
+        const rows = gsap.utils.toArray('.hero .row');
+        addEventListener('pointermove', (e) => {
+          const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5;
+          rows.forEach((r, i) => gsap.to(r, { x: nx * CONFIG.mouseShift * (i ? -1 : 1) * 2, y: ny * CONFIG.mouseShift, duration: 0.8, ease: 'power3.out', overwrite: 'auto' }));
+        });
+
+        // Hero schuift weg bij scroll
+        gsap.to('.hero .row--1', { xPercent: -12, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+        gsap.to('.hero .row--2', { xPercent: 10, scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+        // Drie woorden driften zijwaarts
+        gsap.utils.toArray('[data-drift]').forEach((el) => {
+          gsap.fromTo(el, { xPercent: 0 }, { xPercent: Number(el.dataset.drift), ease: 'none', scrollTrigger: { trigger: '.words', start: 'top bottom', end: 'bottom top', scrub: true } });
+        });
+
+        // Collage: elke tegel eigen parallax-snelheid
+        if (matchMedia('(min-width: 801px)').matches) {
+          gsap.utils.toArray('.tile').forEach((el) => {
+            const speed = Number(el.dataset.speed || 0);
+            gsap.fromTo(el, { y: -speed * 300 }, { y: speed * 300, ease: 'none', scrollTrigger: { trigger: '.collage', start: 'top bottom', end: 'bottom top', scrub: true } });
+          });
+        }
+        gsap.utils.toArray('.tile').forEach((el) => {
+          gsap.from(el, { opacity: 0, duration: 0.9, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 90%' } });
+        });
+
+        // Marquee
+        const half = () => track.scrollWidth / 2;
+        const loop = gsap.to(track, { x: () => -half(), duration: () => half() / CONFIG.marqueeSpeed, ease: 'none', repeat: -1 });
+        ScrollTrigger.create({ trigger: '.marquee', start: 'top bottom', end: 'bottom top', onUpdate: (self) => { loop.timeScale(1 + Math.abs(self.getVelocity()) / 400); gsap.to(loop, { timeScale: 1, duration: 0.8, overwrite: true }); } });
+
+        // Footer-monogram schaalt in
+        gsap.from('#footTL', { xPercent: -20, ease: 'none', scrollTrigger: { trigger: 'footer', start: 'top bottom', end: 'bottom bottom', scrub: true } });
+      }
+
+      // Index-teller
+      document.querySelectorAll('[data-index]').forEach((s) => {
+        ScrollTrigger.create({ trigger: s, start: 'top 50%', end: 'bottom 50%', onToggle: (self) => { if (self.isActive) document.getElementById('index').textContent = `${s.dataset.index} / 05`; } });
+      });
+    })();
+  </script>
+</body>
+</html>

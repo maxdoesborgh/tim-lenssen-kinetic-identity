@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="nl" class="no-js">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tim Lenssen — Digital Designer | On-Scroll Text Highlight</title>
+    <meta name="description" content="Tim Lenssen, Digital Designer: Michroma woordmerk met terminal-cursor en 13 on-scroll text highlight animaties." />
+    <meta name="author" content="Tim Lenssen" />
+    <meta name="theme-color" content="#000000" />
+
+    <!-- Google Fonts: Michroma -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Michroma&amp;display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="css/base.css" />
+    <style>
+      body {
+        font-family: 'Michroma', sans-serif;
+      }
+
+      .frame {
+        font-family: 'Michroma', sans-serif;
+        font-size: 11px;
+        letter-spacing: 0.04em;
+      }
+
+      /* Intro: linksonder uitgelijnd, exact zoals het origineel */
+      .intro {
+        display: grid;
+        min-height: calc(100vh - 6rem);
+        margin-bottom: 80vh;
+        align-content: end;
+      }
+
+      .hero-mark {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.22em;
+        margin: 0;
+        font-family: 'Michroma', sans-serif;
+        font-weight: 400;
+        font-size: clamp(2.25rem, 6.8vw, 7.5rem);
+        line-height: 0.85;
+        letter-spacing: -0.02em;
+        color: #f4f4f5;
+        text-transform: uppercase;
+        white-space: nowrap;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .hero-mark:focus-visible {
+        outline: 2px solid #f4f4f5;
+        outline-offset: 8px;
+      }
+
+      /* Terminal blokje: exact zo hoog als de N (cap-height) */
+      .terminal-cursor {
+        display: inline-block;
+        width: 0.34em;
+        height: 0.76em;
+        height: 1cap;
+        background: #f4f4f5;
+        flex-shrink: 0;
+        transform-origin: center bottom;
+      }
+
+      .content {
+        font-family: 'Michroma', sans-serif;
+      }
+    </style>
+
+    <script>
+      document.documentElement.className = 'js';
+    </script>
+  </head>
+  <body class="loading">
+    <main>
+      <header class="frame frame--header">
+        <h2 class="frame__title">TIM LENSSEN</h2>
+        <a class="frame__back" href="#visie">Visie</a>
+        <a class="frame__archive" href="#werk">Werk</a>
+        <a class="frame__github" href="#contact">Contact</a>
+        <nav class="frame__tags" aria-label="Disciplines">
+          <a href="#visie">#digitaldesign</a>
+          <a href="#werk">#motion</a>
+        </nav>
+      </header>
+
+      <!-- Linksonder: groot woordmerk + exact uitgelijnd knipperend terminal-blokje -->
+      <div class="intro" id="top">
+        <h1 class="hero-mark" id="nodeTrigger" tabindex="0" aria-label="TIM LENSSEN">
+          <span id="brandText">TIM LENSSEN</span><span class="terminal-cursor" id="cursorBlock" aria-hidden="true"></span>
+        </h1>
+      </div>
+
+      <!-- On-Scroll Text Highlight Secties (13 effecten) -->
+      <div class="content">
+        <div class="content__inner" id="visie">
+          <p>Ik zie mezelf vooral als Digital Designer, met een
+          <mark class="hx hx-1">sterke</mark> interesse in visual design, branding,
+          UI/UX en interaction design.</p>
+        </div>
+        <div class="content__inner">
+          <p>Ik houd van sterke, eenvoudige vormgeving en werk graag met
+          <mark class="hx hx-2">typografie</mark>, compositie en structuur.</p>
+        </div>
+        <div class="content__inner">
+          <p>Tegelijk zoek ik graag naar iets
+          <mark class="hx hx-3">niet-standaards</mark>: motion, interactie of een
+          onverwacht detail.</p>
+        </div>
+        <div class="content__inner">
+          <p>Die combinatie van <mark class="hx hx-4">minimalistisch en
+          experimenteel</mark> is de richting waarin ik mezelf wil ontwikkelen.</p>
+        </div>
+        <div class="content__inner">
+          <p>Ik werk <mark class="hx hx-5">zorgvuldig</mark> en heb veel aandacht
+          voor structuur en details.</p>
+        </div>
+        <div class="content__inner">
+          <p>Ik ben <mark class="hx hx-6">nieuwsgierig</mark> naar nieuwe technieken
+          en de mogelijkheden van creative coding.</p>
+        </div>
+        <div class="content__inner">
+          <p>En ik ben sterk <mark class="hx hx-7">visueel</mark> ingesteld: ik wil
+          niet alleen iets maken omdat het mooi is, maar keuzes ook kunnen onderbouwen.</p>
+        </div>
+        <div class="content__inner" id="werk">
+          <p>In <mark class="hx hx-8">Step Back</mark> kwamen visual design en
+          creative coding samen in een <mark class="hx hx-8">interactieve installatie</mark>
+          tijdens Night of the Nerds.</p>
+        </div>
+        <div class="content__inner">
+          <p>Zwart-wit, grids en <mark class="hx hx-9">symmetrie</mark> vormen de
+          basis, met daartegenover een <mark class="hx hx-9">onverwacht</mark> detail.</p>
+        </div>
+        <div class="content__inner">
+          <p>Contrast in typografie spreekt me aan: heel groot tegenover
+          <mark class="hx hx-10">heel klein</mark>, directheid en bewust afwijken van
+          standaardoplossingen.</p>
+        </div>
+        <div class="content__inner">
+          <h2 class="hx-flip">
+            <mark class="hx-flip__placeholder">realtime</mark>
+            <mark class="hx-flip__inner">realtime</mark>
+          </h2>
+          <p>Over twee of drie jaar wil ik visuals maken voor concerten en shows,
+          interactieve installaties en projection mapping: beelden die
+          <mark class="hx hx-11"><span class="hx__placeholder">realtime</span></mark>
+          reageren op beweging, muziek of data.</p>
+        </div>
+        <div class="content__inner">
+          <p>Technologie, motion en interactie moeten het ontwerp
+          <mark class="hx hx-12">versterken</mark>, zonder het doel op zich te worden.</p>
+        </div>
+        <div class="content__inner" id="contact">
+          <p>Werk dat helder en sterk oogt, maar niet standaard of voorspelbaar voelt.
+          <mark class="hx hx-13"><span class="hx__select"></span>Werk dat indruk maakt.</mark></p>
+        </div>
+      </div>
+
+      <footer class="frame frame--footer">
+        <span>TIM LENSSEN &copy; 2026</span>
+        <span>MICHROMA &middot; ON-SCROLL TEXT HIGHLIGHT</span>
+      </footer>
+    </main>
+
+    <script src="js/gsap.min.js"></script>
+    <script src="js/splitting.min.js"></script>
+    <script src="js/ScrollTrigger.min.js"></script>
+    <script src="js/Flip.min.js"></script>
+
+    <script src="js/lenis.min.js"></script>
+    <script src="js/smoothscroll.js"></script>
+
+    <script>
+      (() => {
+        const trigger = document.getElementById("nodeTrigger");
+        const brandText = document.getElementById("brandText");
+        const cursorBlock = document.getElementById("cursorBlock");
+
+        // Meet de exacte pixelhoogte en baseline-offset van de hoofdletter N in Michroma
+        const syncCursorToN = () => {
+          const style = getComputedStyle(brandText);
+          const canvas = document.createElement("canvas");
+          const ctx = canvas.getContext("2d");
+          // Meet de exacte pixelhoogte van de Michroma-N
+          ctx.font = `400 ${style.fontSize} 'Michroma', sans-serif`;
+          const m = ctx.measureText("N");
+          if (m.actualBoundingBoxAscent) {
+            const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+            cursorBlock.style.height = `${h}px`;
+            cursorBlock.style.position = "relative";
+            cursorBlock.style.top = `${m.actualBoundingBoxDescent}px`;
+          }
+        };
+
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(syncCursorToN);
+        }
+        window.addEventListener("resize", syncCursorToN);
+        syncCursorToN();
+
+        // Terminal-cursor continu laten knipperen in harde stappen (blijft altijd exact zo hoog als de N)
+        const blinkTween = gsap.to(cursorBlock, {
+          opacity: 0,
+          duration: 0.45,
+          repeat: -1,
+          yoyo: true,
+          ease: "steps(1)"
+        });
+
+        /* ==============================================================
+           CONFIG — alle instelbare waarden (Single Source of Truth)
+           ============================================================== */
+        const CONFIG = {
+          modes: {
+            NAME: { text: "TIM LENSSEN",      font: "'Michroma', sans-serif" },
+            ROLE: { text: "DIGITAL DESIGNER", font: "'Michroma', sans-serif" }
+          },
+          timing: {
+            pauseBefore: 0.25, // 250ms pauze voor backspace
+            deleteSpeed: 0.055,// ~55ms per verwijderd karakter
+            thinkPause: 0.35,  // korte bedenkpauze na leegmaken
+            typeSpeed: 0.065,  // ~65ms per getypt karakter
+            jitter: 0.45       // onregelmatigheid per toetsaanslag
+          }
+        };
+
+        /* ==============================================================
+           STATE — single source of truth
+           ============================================================== */
+        const state = {
+          mode: "NAME",
+          buffer: CONFIG.modes.NAME.text,
+          busy: false
+        };
+
+        /* ==============================================================
+           RENDER — leest alleen state, schrijft alleen DOM
+           ============================================================== */
+        const render = () => {
+          brandText.textContent = state.buffer;
+          brandText.style.fontFamily = CONFIG.modes[state.mode].font;
+          trigger.setAttribute("aria-label", CONFIG.modes[state.mode].text);
+        };
+
+        render();
+
+        const jittered = (base) => {
+          const factor = 1 + (Math.random() * 2 - 1) * CONFIG.timing.jitter;
+          return Math.max(0.02, base * factor);
+        };
+
+        /* ==============================================================
+           GSAP TIJDLIJN: State A -> B (Backspace) -> C (Type) -> D (Toggle)
+           ============================================================== */
+        const toggleNode = () => {
+          if (state.busy) return;
+          state.busy = true;
+
+          const nextMode = state.mode === "NAME" ? "ROLE" : "NAME";
+          const targetText = CONFIG.modes[nextMode].text;
+          const deleteCount = state.buffer.length;
+
+          // Tijdens typen/wissen blijft de cursor solide zichtbaar
+          blinkTween.pause();
+          gsap.set(cursorBlock, { opacity: 1 });
+
+          const tl = gsap.timeline({
+            onComplete: () => {
+              state.busy = false;
+              blinkTween.restart(true);
+            }
+          });
+
+          // State B: 250ms pauze, daarna onregelmatige backspace tot 0 chars
+          let cursorTime = CONFIG.timing.pauseBefore;
+          for (let i = 0; i < deleteCount; i++) {
+            cursorTime += jittered(CONFIG.timing.deleteSpeed);
+            tl.call(() => {
+              state.buffer = state.buffer.slice(0, -1);
+              render();
+            }, null, cursorTime);
+          }
+
+          // State C: korte bedenkpauze, wissel font/mode, typ letter voor letter
+          cursorTime += CONFIG.timing.thinkPause;
+          tl.call(() => {
+            state.mode = nextMode;
+            render();
+          }, null, cursorTime);
+
+          for (let i = 1; i <= targetText.length; i++) {
+            cursorTime += jittered(CONFIG.timing.typeSpeed);
+            const sliceEnd = i;
+            tl.call(() => {
+              state.buffer = targetText.slice(0, sliceEnd);
+              render();
+            }, null, cursorTime);
+          }
+        };
+
+        trigger.addEventListener("click", toggleNode);
+        trigger.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleNode();
+          }
+        });
+      })();
+    </script>
+
+    <script type="module" src="js/index.js"></script>
+  </body>
+</html>

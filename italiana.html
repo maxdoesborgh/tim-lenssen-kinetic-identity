@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TIM LENSSEN — Italiana</title>
+  <meta name="description" content="Tim Lenssen — Italiana Kinetic Brand Identity.">
+  <meta name="theme-color" content="#09090b">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Italiana&amp;display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: #09090b;
+      color: #f4f4f5;
+      overflow: hidden;
+    }
+
+    main {
+      width: 100%;
+      height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+    }
+
+    .kinetic-stage {
+      width: 100%;
+      max-width: 1472px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .kinetic-stage:focus-visible {
+      outline: 2px solid #f4f4f5;
+      outline-offset: 16px;
+    }
+
+    .kinetic-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1472 / 288;
+      overflow: visible;
+    }
+
+    .italiana-glyph {
+      font-family: 'Italiana', Georgia, serif;
+      font-weight: 400;
+      font-size: 112px;
+      fill: #f4f4f5;
+      dominant-baseline: alphabetic;
+      text-anchor: middle;
+    }
+
+    .tl-monogram-part {
+      fill: #f4f4f5;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div
+      class="kinetic-stage"
+      id="kinetic-stage"
+      role="button"
+      tabindex="0"
+      aria-label="TIM LENSSEN"
+    >
+      <svg
+        class="kinetic-svg"
+        viewBox="0 0 1472 288"
+        role="img"
+        aria-label="TIM LENSSEN"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <g id="wordmark-group">
+          <g id="glyph-01-T" transform="translate(320, 192)"><text class="italiana-glyph" x="0" y="0">T</text></g>
+          <g id="glyph-02-I" transform="translate(384, 192)"><text class="italiana-glyph" x="0" y="0">I</text></g>
+          <g id="glyph-03-M" transform="translate(448, 192)"><text class="italiana-glyph" x="0" y="0">M</text></g>
+
+          <g id="glyph-04-L" transform="translate(592, 192)"><text class="italiana-glyph" x="0" y="0">L</text></g>
+          <g id="glyph-05-E" transform="translate(672, 192)"><text class="italiana-glyph" x="0" y="0">E</text></g>
+          <g id="glyph-06-N" transform="translate(752, 192)"><text class="italiana-glyph" x="0" y="0">N</text></g>
+          <g id="glyph-07-S" transform="translate(848, 192)"><text class="italiana-glyph" x="0" y="0">S</text></g>
+          <g id="glyph-08-S" transform="translate(928, 192)"><text class="italiana-glyph" x="0" y="0">S</text></g>
+          <g id="glyph-09-E" transform="translate(1008, 192)"><text class="italiana-glyph" x="0" y="0">E</text></g>
+          <g id="glyph-10-N" transform="translate(1088, 192)"><text class="italiana-glyph" x="0" y="0">N</text></g>
+        </g>
+
+        <g id="tl-monogram" opacity="0" transform="translate(672, 80)">
+          <rect id="mono-t-bar" class="tl-monogram-part" x="20" y="8" width="88" height="2" />
+          <path class="tl-monogram-part" d="M20 8 L20 12 L22 10 Z" />
+          <path class="tl-monogram-part" d="M108 8 L108 12 L106 10 Z" />
+          <rect id="mono-stem" class="tl-monogram-part" x="58" y="8" width="12" height="112" />
+          <rect id="mono-l-bar" class="tl-monogram-part" x="58" y="118" width="52" height="2" />
+          <path class="tl-monogram-part" d="M110 120 L110 115 L108 118 Z" />
+        </g>
+      </svg>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const GLYPHS = [
+        { id: '#glyph-01-T', rest: { x: 320,  y: 192 }, expanded: { x: 176,  y: 192 } },
+        { id: '#glyph-02-I', rest: { x: 384,  y: 192 }, expanded: { x: 256,  y: 192 } },
+        { id: '#glyph-03-M', rest: { x: 448,  y: 192 }, expanded: { x: 336,  y: 192 } },
+        { id: '#glyph-04-L', rest: { x: 592,  y: 192 }, expanded: { x: 640,  y: 192 } },
+        { id: '#glyph-05-E', rest: { x: 672,  y: 192 }, expanded: { x: 752,  y: 192 } },
+        { id: '#glyph-06-N', rest: { x: 752,  y: 192 }, expanded: { x: 864,  y: 192 } },
+        { id: '#glyph-07-S', rest: { x: 848,  y: 192 }, expanded: { x: 976,  y: 192 } },
+        { id: '#glyph-08-S', rest: { x: 928,  y: 192 }, expanded: { x: 1072, y: 192 } },
+        { id: '#glyph-09-E', rest: { x: 1008, y: 192 }, expanded: { x: 1168, y: 192 } },
+        { id: '#glyph-10-N', rest: { x: 1088, y: 192 }, expanded: { x: 1280, y: 192 } }
+      ];
+
+      const stage = document.getElementById('kinetic-stage');
+      const tlMonogram = document.getElementById('tl-monogram');
+      const monoTBar = document.getElementById('mono-t-bar');
+      const monoLBar = document.getElementById('mono-l-bar');
+
+      let currentState = 'A';
+      let isLockedMonogram = false;
+
+      GLYPHS.forEach((g) => {
+        gsap.set(g.id, { x: g.rest.x, y: g.rest.y, opacity: 1 });
+      });
+
+      function transitionToState(targetState) {
+        currentState = targetState;
+        isLockedMonogram = (targetState === 'C');
+
+        const duration = 0.75;
+        const ease = 'power3.out';
+
+        if (targetState === 'A') {
+          gsap.to(tlMonogram, { opacity: 0, duration: 0.35, ease, overwrite: 'auto' });
+          GLYPHS.forEach((g) => {
+            gsap.to(g.id, { x: g.rest.x, y: g.rest.y, opacity: 1, duration, ease, overwrite: 'auto' });
+          });
+        } else if (targetState === 'B') {
+          gsap.to(tlMonogram, { opacity: 0, duration: 0.35, ease, overwrite: 'auto' });
+          GLYPHS.forEach((g) => {
+            gsap.to(g.id, { x: g.expanded.x, y: g.expanded.y, opacity: 1, duration, ease, overwrite: 'auto' });
+          });
+        } else if (targetState === 'C') {
+          GLYPHS.forEach((g, idx) => {
+            gsap.to(g.id, { x: idx < 3 ? 720 : 752, y: 192, opacity: 0, duration: 0.55, ease, overwrite: 'auto' });
+          });
+          gsap.to(tlMonogram, { opacity: 1, duration: 0.55, delay: 0.2, ease, overwrite: 'auto' });
+          gsap.fromTo(monoTBar, { scaleX: 0.2, transformOrigin: 'center center' }, { scaleX: 1, duration: 0.65, delay: 0.2, ease, overwrite: 'auto' });
+          gsap.fromTo(monoLBar, { scaleX: 0.1, transformOrigin: 'left center' }, { scaleX: 1, duration: 0.65, delay: 0.25, ease, overwrite: 'auto' });
+        }
+      }
+
+      stage.addEventListener('mouseenter', () => {
+        if (!isLockedMonogram) transitionToState('B');
+      });
+
+      stage.addEventListener('mousemove', () => {
+        if (!isLockedMonogram && currentState !== 'B') transitionToState('B');
+      });
+
+      stage.addEventListener('mouseleave', () => {
+        if (!isLockedMonogram) transitionToState('A');
+      });
+
+      stage.addEventListener('click', () => {
+        transitionToState(currentState === 'C' ? 'A' : 'C');
+      });
+
+      stage.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') stage.click();
+        else if (e.key === ' ') e.preventDefault();
+      });
+
+      stage.addEventListener('keyup', (e) => {
+        if (e.key === ' ') stage.click();
+      });
+    })();
+  </script>
+</body>
+</html>

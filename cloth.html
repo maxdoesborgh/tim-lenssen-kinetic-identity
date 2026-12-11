@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TIM LENSSEN — Cloth Posters</title>
+  <meta name="description" content="Oneindige carousel van gesimuleerde stoffen posters met de naam TIM LENSSEN. Sleep, scroll of gebruik de pijltjestoetsen.">
+  <meta name="theme-color" content="#09090b">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&amp;display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: #09090b;
+      color: #f4f4f5;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    canvas.is-dragging { cursor: grabbing; }
+
+    .visually-hidden {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 class="visually-hidden">TIM LENSSEN</h1>
+    <canvas id="stage" tabindex="0" role="img"
+            aria-label="Oneindige carousel van stoffen posters met de naam TIM LENSSEN. Sleep, scroll of gebruik de pijltjestoetsen om te bewegen."></canvas>
+  </main>
+
+  <script>
+    const CONFIG = {
+      gridStep: 16,        // basis-eenheid voor marges en woordspatie
+      posters: 8,          // aantal posters in de lus
+      cols: 12,            // cloth-resolutie (cellen)
+      rows: 16,
+      iterations: 6,       // constraint-iteraties per frame
+      damping: 0.955,      // snelheidsverlies van de stof
+      starch: 0.018,       // veer terug naar vlakke vorm
+      gravity: 0.12,
+      pinRadius: 0.1,      // vastgepinde zone rond het midden (fractie van poster)
+      friction: 0.94,      // inertie van de carousel
+      wheelForce: 0.35,
+      dragForce: 1,
+      brushRange: 130,
+      brushForce: 0.035
+    };
+
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const STEP = CONFIG.gridStep;
+
+      let W = 0, H = 0, DPR = 1;
+      let posterW = 0, posterH = 0, pitch = 0, total = 0;
+      let posters = [];
+
+      /* ------------------------------------------------------------------
+         Poster-ontwerpen: allemaal de naam TIM LENSSEN, strikt monochroom
+         ------------------------------------------------------------------ */
+      const INK = '#09090b';
+      const PAPER = '#f4f4f5';
+      const FONT = "'Space Grotesk', ui-sans-serif, system-ui, 'Helvetica Neue', Arial, sans-serif";
+
+      function fitText(c, text, maxW, weight = 700) {
+        c.font = `${weight} 100px ${FONT}`;
+        const w = c.measureText(text).width;
+        return 100 * maxW / w;
+      }
+
+      const DESIGNS = [
+        // 0 — gestapeld woordmerk
+        (c, w, h, ink, paper) => {
+          c.fillStyle = paper; c.fillRect(0, 0, w, h);
+          c.fillStyle = ink; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+          const m = STEP * 2 * (w / 320);
+          const s = fitText(c, 'LENSSEN', w - m * 2);
+          c.font = `700 ${s}px ${FONT}`;
+          c.fillText('TIM', m, h - m - s * 0.9);
+          c.fillText('LENSSEN', m, h - m);
+          c.font = `700 ${s * 0.1}px ${FONT}`;
+          c.fillText('TIM LENSSEN', m, m + s * 0.1);
+        },
+        // 1 — omgekeerd, verticale naam
+        (c, w, h, ink, paper) => {
+          c.fillStyle = ink; c.fillRect(0, 0, w, h);
+          c.fillStyle = paper; c.textBaseline = 'middle'; c.textAlign = 'center';
+          c.save();
+          c.translate(w / 2, h / 2);
+          c.rotate(-Math.PI / 2);
+          const s = fitText(c, 'TIM LENSSEN', h * 0.86);
+          c.font = `700 ${s}px ${FONT}`;
+          c.fillText('TIM LENSSEN', 0, 0);
+          c.restore();
+        },
+        // 2 — TL-monogram
+        (c, w, h, ink, paper) => {
+          c.fillStyle = paper; c.fillRect(0, 0, w, h);
+          c.fillStyle = ink; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+          const m = STEP * 2 * (w / 320);
+          const s = fitText(c, 'TL', w - m * 2);
+          c.font = `700 ${s}px ${FONT}`;
+          c.fillText('TL', m, h * 0.62);
+          const t = w * 0.075;
+          c.font = `700 ${t}px ${FONT}`;
+          c.fillText('TIM LENSSEN', m, h - m);
+        },
+        // 3 — herhaald patroon
+        (c, w, h, ink, paper) => {
+          c.fillStyle = ink; c.fillRect(0, 0, w, h);
+          c.textBaseline = 'top'; c.textAlign = 'left';
+          const rows = 9;
+          const s = fitText(c, 'TIM LENSSEN', w * 0.9);
+          c.font = `700 ${s}px ${FONT}`;
+          const lh = h / rows;
+          for (let i = 0; i < rows; i++) {
+            c.fillStyle = paper;
+            c.globalAlpha = i === 4 ? 1 : 0.14 + 0.06 * Math.abs(4 - i) * 0.4;
+            c.fillText('TIM LENSSEN', w * 0.05, i * lh + (lh - s * 0.72) / 2 - s * 0.12);
+          }
+          c.globalAlpha = 1;
+        },
+        // 4 — 3×4 lettergrid
+        (c, w, h, ink, paper) => {
+          c.fillStyle = paper; c.fillRect(0, 0, w, h);
+          c.fillStyle = ink; c.textBaseline = 'middle'; c.textAlign = 'center';
+          const letters = ['TIM', 'LEN', 'SSE', 'N'];
+          const cellH = h / letters.length;
+          const s = Math.min(cellH * 0.9, fitText(c, 'TIM', w * 0.86));
+          c.font = `700 ${s}px ${FONT}`;
+          letters.forEach((l, i) => {
+            c.fillText(l, w / 2, cellH * (i + 0.54));
+            if (i) { c.fillRect(0, cellH * i, w, Math.max(1, w / 320)); }
+          });
+        }
+      ];
+
+      function makeTexture(index) {
+        const c = document.createElement('canvas');
+        c.width = Math.round(posterW * DPR);
+        c.height = Math.round(posterH * DPR);
+        const t = c.getContext('2d');
+        t.scale(DPR, DPR);
+        DESIGNS[index % DESIGNS.length](t, posterW, posterH, INK, PAPER);
+        // fijne rand zodat de poster los van de achtergrond leest
+        t.strokeStyle = 'rgba(9,9,11,0.18)';
+        t.lineWidth = 1;
+        t.strokeRect(0.5, 0.5, posterW - 1, posterH - 1);
+        return c;
+      }
+
+      /* ------------------------------------------------------------------
+         Cloth: Verlet-deeltjes + afstandsconstraints
+         ------------------------------------------------------------------ */
+      function createPoster(i) {
+        const nx = CONFIG.cols + 1, ny = CONFIG.rows + 1;
+        const n = nx * ny;
+        return {
+          i, nx, ny,
+          x: new Float32Array(n), y: new Float32Array(n),
+          px: new Float32Array(n), py: new Float32Array(n),
+          rx: new Float32Array(n), ry: new Float32Array(n), // rust-positie (relatief aan linkerbovenhoek)
+          pinned: new Uint8Array(n),
+          cons: [],
+          baseX: 0, baseY: 0, alive: false,
+          tex: null
+        };
+      }
+
+      function buildRest(p) {
+        const { nx, ny } = p;
+        p.cons = [];
+        for (let j = 0; j < ny; j++) {
+          for (let k = 0; k < nx; k++) {
+            const id = j * nx + k;
+            const u = k / (nx - 1), v = j / (ny - 1);
+            p.rx[id] = u * posterW;
+            p.ry[id] = v * posterH;
+            p.pinned[id] = (Math.abs(u - 0.5) <= CONFIG.pinRadius && Math.abs(v - 0.5) <= CONFIG.pinRadius) ? 1 : 0;
+          }
+        }
+        const add = (a, b) => {
+          const dx = p.rx[a] - p.rx[b], dy = p.ry[a] - p.ry[b];
+          p.cons.push([a, b, Math.hypot(dx, dy)]);
+        };
+        for (let j = 0; j < ny; j++) {
+          for (let k = 0; k < nx; k++) {
+            const id = j * nx + k;
+            if (k + 1 < nx) add(id, id + 1);
+            if (j + 1 < ny) add(id, id + nx);
+            if (k + 1 < nx && j + 1 < ny) { add(id, id + nx + 1); add(id + 1, id + nx); }
+            if (k + 2 < nx) add(id, id + 2);
+            if (j + 2 < ny) add(id, id + 2 * nx);
+          }
+        }
+      }
+
+      function resetPoster(p, bx, by) {
+        for (let id = 0; id < p.x.length; id++) {
+          p.x[id] = p.px[id] = bx + p.rx[id];
+          p.y[id] = p.py[id] = by + p.ry[id];
+        }
+        p.baseX = bx; p.baseY = by; p.alive = true;
+      }
+
+      function layout() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = innerWidth; H = innerHeight;
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+
+        const maxH = Math.min(H * 0.64, 640);
+        posterH = Math.round(maxH / STEP) * STEP;
+        posterW = Math.round((posterH * 0.72) / STEP) * STEP;
+        pitch = posterW + STEP * 3;
+        total = pitch * CONFIG.posters;
+
+        posters = [];
+        for (let i = 0; i < CONFIG.posters; i++) {
+          const p = createPoster(i);
+          buildRest(p);
+          p.tex = makeTexture(i);
+          posters.push(p);
+        }
+      }
+
+      /* ------------------------------------------------------------------
+         Invoer: slepen, wiel, toetsen, borstel
+         ------------------------------------------------------------------ */
+      let scroll = 0;
+      let velocity = 0;
+      let dragging = false;
+      let lastPX = 0;
+      const mouse = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        lastPX = e.clientX;
+        canvas.classList.add('is-dragging');
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        mouse.vx = e.clientX - mouse.x; mouse.vy = e.clientY - mouse.y;
+        if (!mouse.active) { mouse.vx = mouse.vy = 0; }
+        mouse.x = e.clientX; mouse.y = e.clientY; mouse.active = true;
+        if (dragging) {
+          const dx = e.clientX - lastPX;
+          lastPX = e.clientX;
+          scroll -= dx * CONFIG.dragForce;
+          velocity = -dx * CONFIG.dragForce;
+        }
+      });
+      const endDrag = () => { dragging = false; canvas.classList.remove('is-dragging'); };
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('pointerleave', () => { mouse.active = false; });
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        velocity += d * CONFIG.wheelForce * 0.1;
+      }, { passive: false });
+      addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') velocity += 18;
+        if (e.key === 'ArrowLeft') velocity -= 18;
+      });
+
+      /* ------------------------------------------------------------------
+         Simulatie
+         ------------------------------------------------------------------ */
+      function wrapX(i) {
+        const raw = i * pitch - scroll;
+        return (((raw % total) + total) % total) - pitch;
+      }
+
+      function step(p, bx, by) {
+        const { x, y, px, py, rx, ry, pinned, cons } = p;
+        const n = x.length;
+
+        // teleport bij lus-sprong
+        if (Math.abs(bx - p.baseX) > pitch * 2) {
+          const dx = bx - p.baseX;
+          for (let id = 0; id < n; id++) { x[id] += dx; px[id] += dx; }
+        }
+        p.baseX = bx; p.baseY = by;
+
+        const motion = reduceMotion ? 0.25 : 1;
+        for (let id = 0; id < n; id++) {
+          const tx = bx + rx[id], ty = by + ry[id];
+          if (pinned[id]) { x[id] = px[id] = tx; y[id] = py[id] = ty; continue; }
+
+          let vx = (x[id] - px[id]) * CONFIG.damping;
+          let vy = (y[id] - py[id]) * CONFIG.damping;
+
+          // borstel: cursor duwt de stof
+          if (mouse.active && !dragging) {
+            const dx = x[id] - mouse.x, dy = y[id] - mouse.y;
+            const d = Math.hypot(dx, dy);
+            if (d < CONFIG.brushRange) {
+              const f = (1 - d / CONFIG.brushRange) ** 2 * CONFIG.brushForce * motion;
+              vx += mouse.vx * f; vy += mouse.vy * f;
+            }
+          }
+
+          px[id] = x[id]; py[id] = y[id];
+          x[id] += vx + (tx - x[id]) * CONFIG.starch * motion;
+          y[id] += vy + (ty - y[id]) * CONFIG.starch + CONFIG.gravity * motion;
+        }
+
+        for (let it = 0; it < CONFIG.iterations; it++) {
+          for (let c = 0; c < cons.length; c++) {
+            const [a, b, rest] = cons[c];
+            const dx = x[b] - x[a], dy = y[b] - y[a];
+            const d = Math.hypot(dx, dy) || 1e-6;
+            const diff = (d - rest) / d;
+            const wa = pinned[a] ? 0 : 1, wb = pinned[b] ? 0 : 1;
+            const ws = wa + wb;
+            if (!ws) continue;
+            const ox = dx * diff, oy = dy * diff;
+            if (wa) { x[a] += ox * (wa / ws); y[a] += oy * (wa / ws); }
+            if (wb) { x[b] -= ox * (wb / ws); y[b] -= oy * (wb / ws); }
+          }
+        }
+      }
+
+      /* ------------------------------------------------------------------
+         Tekenen: elk vlakje als twee driehoeken met affiene textuur
+         ------------------------------------------------------------------ */
+      function drawTri(img, s0x, s0y, s1x, s1y, s2x, s2y, d0x, d0y, d1x, d1y, d2x, d2y, shade) {
+        // uitbreiden vanaf zwaartepunt tegen naden
+        const cx = (d0x + d1x + d2x) / 3, cy = (d0y + d1y + d2y) / 3;
+        const grow = (x, y, k) => {
+          const dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy) || 1;
+          return [x + dx / l * k, y + dy / l * k];
+        };
+        const [e0x, e0y] = grow(d0x, d0y, 0.7);
+        const [e1x, e1y] = grow(d1x, d1y, 0.7);
+        const [e2x, e2y] = grow(d2x, d2y, 0.7);
+
+        const det = (s1x - s0x) * (s2y - s0y) - (s2x - s0x) * (s1y - s0y);
+        if (!det) return;
+        const a = ((d1x - d0x) * (s2y - s0y) - (d2x - d0x) * (s1y - s0y)) / det;
+        const b = ((d1y - d0y) * (s2y - s0y) - (d2y - d0y) * (s1y - s0y)) / det;
+        const c = ((d2x - d0x) * (s1x - s0x) - (d1x - d0x) * (s2x - s0x)) / det;
+        const d = ((d2y - d0y) * (s1x - s0x) - (d1y - d0y) * (s2x - s0x)) / det;
+        const e = d0x - a * s0x - c * s0y;
+        const f = d0y - b * s0x - d * s0y;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(e0x, e0y); ctx.lineTo(e1x, e1y); ctx.lineTo(e2x, e2y);
+        ctx.closePath();
+        ctx.clip();
+        ctx.transform(a, b, c, d, e, f);
+        ctx.drawImage(img, 0, 0);
+        ctx.restore();
+
+        if (shade > 0.01) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(e0x, e0y); ctx.lineTo(e1x, e1y); ctx.lineTo(e2x, e2y);
+          ctx.closePath();
+          ctx.fillStyle = `rgba(9,9,11,${shade.toFixed(3)})`;
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function drawPoster(p) {
+        const { nx, ny, x, y, rx, ry, tex } = p;
+        const sx = tex.width / posterW, sy = tex.height / posterH;
+        const restArea = (posterW / (nx - 1)) * (posterH / (ny - 1)) / 2;
+
+        const area = (ax, ay, bx, by, cx, cy) => ((bx - ax) * (cy - ay) - (cx - ax) * (by - ay)) / 2;
+        const shadeOf = (a) => {
+          const r = a / restArea;
+          return Math.min(0.55, Math.max(0, (1 - r) * 1.1) + Math.max(0, (r - 1) * 0.3));
+        };
+
+        for (let j = 0; j < ny - 1; j++) {
+          for (let k = 0; k < nx - 1; k++) {
+            const i00 = j * nx + k, i10 = i00 + 1, i01 = i00 + nx, i11 = i01 + 1;
+
+            const a1 = area(x[i00], y[i00], x[i10], y[i10], x[i01], y[i01]);
+            drawTri(tex,
+              rx[i00] * sx, ry[i00] * sy, rx[i10] * sx, ry[i10] * sy, rx[i01] * sx, ry[i01] * sy,
+              x[i00], y[i00], x[i10], y[i10], x[i01], y[i01],
+              shadeOf(a1));
+
+            const a2 = area(x[i10], y[i10], x[i11], y[i11], x[i01], y[i01]);
+            drawTri(tex,
+              rx[i10] * sx, ry[i10] * sy, rx[i11] * sx, ry[i11] * sy, rx[i01] * sx, ry[i01] * sy,
+              x[i10], y[i10], x[i11], y[i11], x[i01], y[i01],
+              shadeOf(a2));
+          }
+        }
+      }
+
+      /* ------------------------------------------------------------------
+         Loop
+         ------------------------------------------------------------------ */
+      function frame() {
+        if (!dragging) {
+          scroll += velocity;
+          velocity *= CONFIG.friction;
+          if (Math.abs(velocity) < 0.01) velocity = 0;
+        }
+        if (!reduceMotion && !dragging && Math.abs(velocity) < 0.05) {
+          // zachte basisdrift zodat de stof nooit helemaal stilstaat
+          scroll += 0.15;
+        }
+
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(0, 0, W, H);
+
+        const by = Math.round((H - posterH) / 2 / STEP) * STEP;
+
+        for (const p of posters) {
+          const bx = wrapX(p.i);
+          const visible = bx > -posterW * 1.6 && bx < W + posterW * 0.6;
+          if (!visible) { p.alive = false; continue; }
+          if (!p.alive) resetPoster(p, bx, by);
+          step(p, bx, by);
+          drawPoster(p);
+        }
+
+        mouse.vx *= 0.8; mouse.vy *= 0.8;
+        requestAnimationFrame(frame);
+      }
+
+      const boot = () => { layout(); requestAnimationFrame(frame); };
+      let resizeTimer;
+      addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(layout, 120);
+      });
+
+      const fontReady = document.fonts && document.fonts.load
+        ? document.fonts.load(`700 100px 'Space Grotesk'`).catch(() => {})
+        : Promise.resolve();
+      fontReady.then(boot);
+    })();
+  </script>
+</body>
+</html>
